@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - 何志武</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f5f2eb;
+            --bg-secondary: #eae5db;
+            --bg-tertiary: #e0d8cc;
+            --text-primary: #4a4036;
+            --text-secondary: #6b6055;
+            --text-tertiary: #9e9388;
+            --border: #d9d3c7;
+            --accent: #8b4513;
+            --font-serif: 'Playfair Display', 'Noto Serif SC', serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* 页面转场容器 */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s var(--ease-out-expo), visibility 0.8s;
+            overflow-y: auto;
+            height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        .page.exit {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+        }
+
+        /* 导航 - 固定在全局 */
+        .global-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(245, 242, 235, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.6s var(--ease-out-expo);
+        }
+
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            text-decoration: none;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+            position: relative;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.4s var(--ease-out-expo);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 首页 Hero */
+        .home-content {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        .hero {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 3rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 500;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            letter-spacing: -2px;
+            color: var(--text-primary);
+        }
+
+        .hero h1 .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero h1 .line-inner {
+            display: block;
+            transform: translateY(100%);
+            transition: transform 1.4s var(--ease-out-expo);
+        }
+
+        .page.active .hero h1 .line-inner {
+            transform: translateY(0);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.2s var(--ease-out-expo) 0.6s;
+        }
+
+        .page.active .hero-subtitle {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 精选作品区 - 首页只显示4个 */
+        .featured-works {
+            padding: 4rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s var(--ease-out-expo) 0.8s;
+        }
+
+        .page.active .section-header {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .view-all-btn:hover {
+            color: var(--accent);
+        }
+
+        .view-all-btn::after {
+            content: '→';
+            transition: transform 0.3s;
+        }
+
+        .view-all-btn:hover::after {
+            transform: translateX(5px);
+        }
+
+        /* 作品网格 */
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+            perspective: 1000px;
+        }
+
+        .work-card {
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+            transform-style: preserve-3d;
+        }
+
+        .page.active .work-card {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .work-card:nth-child(1) { transition-delay: 0.1s; }
+        .work-card:nth-child(2) { transition-delay: 0.2s; }
+        .work-card:nth-child(3) { transition-delay: 0.3s; }
+        .work-card:nth-child(4) { transition-delay: 0.4s; }
+
+        .work-card:nth-child(even) {
+            margin-top: 4rem;
+        }
+
+        .card-3d {
+            position: relative;
+            transition: transform 0.1s ease-out;
+            transform-style: preserve-3d;
+        }
+
+        .card-content {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(74, 64, 54, 0.08);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card-gloss {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 10;
+            border-radius: 4px;
+        }
+
+        .work-card:hover .card-gloss {
+            opacity: 0.6;
+        }
+
+        .work-card:hover .card-content {
+            box-shadow: 0 20px 40px rgba(74, 64, 54, 0.15);
+        }
+
+        .work-image {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3/2;
+            background: var(--bg-tertiary);
+        }
+
+        .work-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s var(--ease-out-expo), filter 0.6s;
+            filter: sepia(10%) contrast(95%);
+        }
+
+        .work-card:hover img {
+            transform: scale(1.05);
+            filter: sepia(5%) contrast(100%);
+        }
+
+        .work-info {
+            padding: 1.5rem;
+        }
+
+        .work-info h3 {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+
+        .work-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .work-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 作品列表页 - 全网格 */
+        .works-page {
+            padding: 100px 3rem 4rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .works-page-header {
+            margin-bottom: 4rem;
+            text-align: center;
+        }
+
+        .works-page-header h1 {
+            font-family: var(--font-serif);
+            font-size: 3rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s var(--ease-out-expo);
+        }
+
+        .page.active .works-page-header h1 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .works-count {
+            color: var(--text-tertiary);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.8s 0.2s;
+        }
+
+        .page.active .works-count {
+            opacity: 1;
+        }
+
+        .works-list-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .works-list-grid .work-card {
+            margin-top: 0 !important;
+        }
+
+        .works-list-grid .work-card:nth-child(even) {
+            margin-top: 3rem !important;
+        }
+
+        /* 加载更多按钮 */
+        .load-more-container {
+            text-align: center;
+            margin: 4rem 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s;
+        }
+
+        .page.active .load-more-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .load-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-out-expo);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .load-more-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .load-more-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transform: translateY(100%);
+            transition: transform 0.4s var(--ease-out-expo);
+            z-index: -1;
+        }
+
+        .load-more-btn:hover::before {
+            transform: translateY(0);
+        }
+
+        .load-more-btn:hover {
+            color: var(--bg-primary);
+        }
+
+        .load-more-btn.hidden {
+            display: none;
+        }
+
+        /* 作品详情页 */
+        .detail-page {
+            padding-top: 80px;
+            background: var(--bg-primary);
+        }
+
+        .detail-hero {
+            position: relative;
+            height: 80vh;
+            overflow: hidden;
+        }
+
+        .detail-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(10%);
+            transform: scale(1.1);
+            transition: transform 1.5s var(--ease-out-expo);
+        }
+
+        .page.active .detail-hero img {
+            transform: scale(1);
+        }
+
+        .detail-hero-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 4rem;
+            background: linear-gradient(to top, rgba(74, 64, 54, 0.8), transparent);
+            color: var(--bg-primary);
+        }
+
+        .detail-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .detail-title {
+            font-family: var(--font-serif);
+            font-size: 4rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s var(--ease-out-expo) 0.3s;
+        }
+
+        .page.active .detail-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .detail-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+        }
+
+        .detail-text {
+            font-size: 1.1rem;
+            line-height: 2;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .detail-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-images {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .detail-images img {
+            width: 100%;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(74, 64, 54, 0.1);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 100px;
+            left: 3rem;
+            z-index: 100;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(245, 242, 235, 0.9);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--accent);
+            transform: translateX(-5px);
+        }
+
+        /* 关于页 */
+        .about-page {
+            padding: 160px 3rem 6rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .about-content h1 {
+            font-family: var(--font-serif);
+            font-size: 3.5rem;
+            font-weight: 500;
+            margin-bottom: 3rem;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s var(--ease-out-expo);
+        }
+
+        .page.active .about-content h1 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .about-text {
+            font-size: 1.2rem;
+            line-height: 2.2;
+            color: var(--text-secondary);
+            column-count: 2;
+            column-gap: 4rem;
+            opacity: 0;
+            transition: opacity 1s 0.3s;
+        }
+
+        .page.active .about-text {
+            opacity: 1;
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+            break-inside: avoid;
+        }
+
+        .contact-info {
+            margin-top: 6rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s 0.6s;
+        }
+
+        .page.active .contact-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .contact-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+        }
+
+        .contact-email {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 2rem;
+            transition: color 0.3s;
+        }
+
+        .contact-email:hover {
+            color: var(--accent);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .works-list-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .global-nav {
+                padding: 1rem 1.5rem;
+            }
+            
+            .works-grid, .works-list-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .work-card:nth-child(even) {
+                margin-top: 0 !important;
+            }
+            
+            .works-list-grid .work-card:nth-child(even) {
+                margin-top: 0 !important;
+            }
+            
+            .about-text {
+                column-count: 1;
+            }
+            
+            .detail-title {
+                font-size: 2rem;
+            }
+            
+            .detail-hero {
+                height: 60vh;
+            }
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 全局导航 -->
+    <nav class="global-nav">
+        <a class="logo" onclick="router.navigate('home')">何志武</a>
+        <ul class="nav-links">
+            <li><a onclick="router.navigate('works')" id="nav-works">作品</a></li>
+            <li><a onclick="router.navigate('about')" id="nav-about">关于</a></li>
+        </ul>
+    </nav>
+
+    <!-- 首页 -->
+    <div class="page active" id="page-home">
+        <div class="home-content">
+            <section class="hero">
+                <h1>
+                    <span class="line"><span class="line-inner">设计叙事</span></span>
+                    <span class="line"><span class="line-inner">与视觉档案</span></span>
+                </h1>
+                <p class="hero-subtitle">
+                    在数字时代重拾纸媒的温度，每一个项目都是一页精心编排的版面，记录着光影、空间与情感的交织。
+                </p>
+            </section>
+
+            <section class="featured-works">
+                <div class="section-header">
+                    <h2 class="section-title">精选作品</h2>
+                    <a class="view-all-btn" onclick="router.navigate('works')">
+                        查看全部作品
+                        <span style="margin-left: 0.5rem;">→</span>
+                    </a>
+                </div>
+                
+                <div class="works-grid" id="featured-grid">
+                    <!-- 前4个作品渲染在这里 -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 作品列表页 -->
+    <div class="page" id="page-works">
+        <div class="works-page">
+            <div class="works-page-header">
+                <h1>全部作品</h1>
+                <p class="works-count" id="works-count">共 12 个项目</p>
+            </div>
+            
+            <div class="works-list-grid" id="works-list-grid">
+                <!-- 作品列表渲染在这里 -->
+            </div>
+            
+            <div class="load-more-container" id="load-more-container">
+                <button class="load-more-btn" id="load-more-btn" onclick="worksManager.loadMore()">
+                    加载更多
+                    <span id="load-count">(还剩 8 个)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品详情页 -->
+    <div class="page" id="page-detail">
+        <button class="back-btn" onclick="router.back()">
+            ← 返回
+        </button>
+        <div class="detail-page">
+            <div class="detail-hero">
+                <img id="detail-image" src="" alt="">
+                <div class="detail-hero-overlay">
+                    <div class="detail-category" id="detail-category"></div>
+                    <h1 class="detail-title" id="detail-title"></h1>
+                    <div class="detail-meta">
+                        <span id="detail-year"></span>
+                        <span id="detail-client"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-content">
+                <div class="detail-text" id="detail-description"></div>
+                <div class="detail-images" id="detail-gallery"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关于页 -->
+    <div class="page" id="page-about">
+        <div class="about-page">
+            <div class="about-content">
+                <h1>关于我</h1>
+                <div class="about-text">
+                    <p>
+                        我是何志武，一名独立设计师兼视觉表现师，专注于品牌视觉、空间视觉表现与室内设计。工作于山东泰安，服务全球客户。
+                    </p>
+                    <p>
+                        我的设计理念源于对纸质媒介的热爱——那种触摸得到的质感、翻阅时的节奏、以及留白带来的呼吸感。在这个数字时代，我试图在屏幕中重建这种温度。
+                    </p>
+                    <p>
+                        每一个项目都是一次对话，我与客户、与空间、与材料、与光。我相信好的设计不是装饰，而是解决问题的同时，创造一种超越功能的情感连接。
+                    </p>
+                    <p>
+                        工作之余，我收集旧书、拍摄街头、研究排版史。这些看似无关的爱好，最终都成为我设计的养分。
+                    </p>
+                </div>
+                
+                <div class="contact-info">
+                    <div class="contact-label">联系</div>
+                    <a href="mailto:215068434@qq.com" class="contact-email">215068434@qq.com</a>
+                    <div style="display: flex; gap: 2rem; margin-top: 2rem;">
+                        <a href="#" style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">Instagram</a>
+                        <a href="#" style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">Behance</a>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">WeChat: HEZHIWU__</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 作品数据 - 你可以在这里添加更多作品
+        const worksData = [
+            {
+                id: 1,
+                title: "静谧空间",
+                category: "摄影",
+                year: "2025",
+                client: "私人住宅",
+                description: "<p>时光在木纹里低语，丝绒与光影共舞。这里收藏着上世纪的优雅，也安放着你此刻的生活。不是简单的怀旧，而是让经典在空间里继续生长。</p><p>项目强调自然光与建筑结构的对话，通过精确的时机把握和构图，展现空间在不同时间段的情绪变化。</p>",
+                image: "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar5.jpg",
+                gallery: [
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar1.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar2.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar3.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar4.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/avatar6.jpg"
+                ]
+            },
+            {
+                id: 2,
+                title: "栖光里",
+                category: "视觉表现",
+                year: "2025",
+                client: "Muji Labo",
+                description: "<p>百叶将阳光剪成诗行，落在深蓝绒面与橄榄绿之上。极简并非空白，而是给喧嚣生活留一处深呼吸的留白之境。</p><p>将所有繁杂藏入深灰柜体，只留光影在百叶间作画。蓝与绿在弧线上相遇，这里是喧嚣都市里一处柔软的呼吸间隙。</p>",
+                image: "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo1.jpg",
+                gallery: [
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo8.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo2.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo3.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo4.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo5.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo6.jpg",
+                    "https://hezhw-portfolio-1258370742.cos.ap-shanghai.myqcloud.com/photo7.jpg"
+                ]
+            },
+            {
+                id: 3,
+                title: "光影实验",
+                category: "艺术指导",
+                year: "2023",
+                client: "个人项目",
+                description: "<p>探索自然光与建筑空间的互动关系。通过在不同季节、不同天气条件下对同一空间的记录，研究光线如何定义空间的情绪。</p>",
+                image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80",
+                gallery: [
+                    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80"
+                ]
+            },
+            {
+                id: 4,
+                title: "数字产品",
+                category: "UI/UX",
+                year: "2023",
+                client: "金融科技公司",
+                description: "<p>为高端财富管理应用设计的界面系统。设计挑战在于如何在保持专业感的同时，创造亲近、易懂的用户体验。</p><p>采用大量留白、柔和的色彩层次以及精致的微交互，降低金融产品的距离感。</p>",
+                image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=80",
+                gallery: [
+                    "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800&q=80"
+                ]
+            },
+            {
+                id: 5,
+                title: "城市肌理",
+                category: "摄影",
+                year: "2023",
+                client: "个人项目",
+                description: "<p>记录上海老建筑的立面细节。在快速城市化的背景下，这些手工建造的立面正在快速消失。</p>",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 6,
+                title: "纸媒复兴",
+                category: "编辑设计",
+                year: "2023",
+                client: "独立杂志",
+                description: "<p>为一本关注手工艺文化的独立杂志进行的整体设计。从网格系统到字体搭配，都呼应了传统手工制本的工艺。</p>",
+                image: "https://images.unsplash.com/photo-1544816155-12df9643f363?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 7,
+                title: "茶室设计",
+                category: "空间设计",
+                year: "2022",
+                client: "私人委托",
+                description: "<p>在喧嚣城市中营造的一处静谧茶空间。设计强调材质的原始触感——手工漆、原木、宣纸。</p>",
+                image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 8,
+                title: "字体实验",
+                category: "平面设计",
+                year: "2022",
+                client: "个人研究",
+                description: "<p>基于传统宋体结构的现代字体设计探索。试图在数字媒介上重现活字印刷的细微压痕质感。</p>",
+                image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 9,
+                title: "山居笔记",
+                category: "摄影",
+                year: "2022",
+                client: "出版项目",
+                description: "<p>记录浙江山区传统村落的视觉档案。项目持续了三年，追踪记录三个村庄的变迁。</p>",
+                image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 10,
+                title: "展览设计",
+                category: "展览",
+                year: "2022",
+                client: "当代艺术馆",
+                description: "<p>为陶艺家个展设计的展陈空间。白色展墙与深色陶土形成强烈对比，灯光设计强调器物的轮廓线条。</p>",
+                image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 11,
+                title: "产品包装",
+                category: "包装设计",
+                year: "2021",
+                client: "茶叶品牌",
+                description: "<p>采用可降解材料的手工茶包装。外盒使用甘蔗渣压制，内衬是手工纸，整体无任何塑料成分。</p>",
+                image: "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1200&q=80",
+                gallery: []
+            },
+            {
+                id: 12,
+                title: "网页设计",
+                category: "Web Design",
+                year: "2021",
+                client: "建筑事务所",
+                description: "<p>为建筑设计事务所设计的作品展示网站。强调大图展示和流畅的浏览体验，最小化界面干扰。</p>",
+                image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&q=80",
+                gallery: []
+            }
+        ];
+
+        // 路由管理
+        const router = {
+            currentPage: 'home',
+            history: [],
+            
+            navigate(page, params = null) {
+                this.history.push(this.currentPage);
+                
+                // 隐藏当前页
+                const currentEl = document.getElementById(`page-${this.currentPage}`);
+                currentEl.classList.remove('active');
+                currentEl.classList.add('exit');
+                
+                setTimeout(() => {
+                    currentEl.classList.remove('exit');
+                    currentEl.style.visibility = 'hidden';
+                }, 600);
+                
+                // 显示新页面
+                this.currentPage = page;
+                const newEl = document.getElementById(`page-${page}`);
+                newEl.style.visibility = 'visible';
+                
+                // 强制重绘以触发过渡
+                void newEl.offsetWidth;
+                
+                setTimeout(() => {
+                    newEl.classList.add('active');
+                }, 50);
+                
+                // 更新导航状态
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                if (page === 'works') document.getElementById('nav-works').classList.add('active');
+                if (page === 'about') document.getElementById('nav-about').classList.add('active');
+                
+                // 页面特定逻辑
+                if (page === 'works') {
+                    worksManager.reset();
+                } else if (page === 'detail' && params) {
+                    detailManager.load(params);
+                }
+                
+                window.scrollTo(0, 0);
+            },
+            
+            back() {
+                if (this.history.length > 0) {
+                    const prevPage = this.history.pop();
+                    this.navigate(prevPage);
+                } else {
+                    this.navigate('works');
+                }
+            }
+        };
+
+        // 作品管理器
+        const worksManager = {
+            itemsPerPage: 6,
+            currentIndex: 0,
+            loadedItems: [],
+            
+            init() {
+                this.renderFeatured();
+            },
+            
+            renderFeatured() {
+                const grid = document.getElementById('featured-grid');
+                grid.innerHTML = worksData.slice(0, 4).map(work => this.createWorkCard(work)).join('');
+                this.attachCardEvents(grid);
+            },
+            
+            reset() {
+                this.currentIndex = 0;
+                this.loadedItems = [];
+                document.getElementById('works-list-grid').innerHTML = '';
+                document.getElementById('load-more-btn').classList.remove('hidden');
+                this.loadMore();
+            },
+            
+            loadMore() {
+                const grid = document.getElementById('works-list-grid');
+                const nextItems = worksData.slice(this.currentIndex, this.currentIndex + this.itemsPerPage);
+                
+                nextItems.forEach((work, index) => {
+                    const card = this.createWorkCard(work, true);
+                    grid.insertAdjacentHTML('beforeend', card);
+                    
+                    // 动画延迟
+                    setTimeout(() => {
+                        const el = grid.lastElementChild;
+                        el.style.opacity = '1';
+                        el.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+                
+                this.currentIndex += nextItems.length;
+                this.updateLoadButton();
+                this.attachCardEvents(grid);
+            },
+            
+            createWorkCard(work, animate = false) {
+                const style = animate ? 'style="opacity: 0; transform: translateY(40px); transition: all 0.8s var(--ease-out-expo);"' : '';
+                return `
+                    <div class="work-card" ${style} onclick="router.navigate('detail', ${work.id})" data-id="${work.id}">
+                        <div class="card-3d">
+                            <div class="card-content">
+                                <div class="card-gloss"></div>
+                                <div class="work-image">
+                                    <img src="${work.image}" alt="${work.title}" loading="lazy">
+                                </div>
+                                <div class="work-info">
+                                    <h3>${work.title}</h3>
+                                    <p>${work.description.substring(3, 60)}...</p>
+                                    <div class="work-meta">
+                                        <span>${work.category}</span>
+                                        <span>${work.year}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            updateLoadButton() {
+                const remaining = worksData.length - this.currentIndex;
+                const btn = document.getElementById('load-more-btn');
+                const countSpan = document.getElementById('load-count');
+                
+                if (remaining <= 0) {
+                    btn.classList.add('hidden');
+                } else {
+                    countSpan.textContent = `(还剩 ${remaining} 个)`;
+                }
+                
+                // 显示加载按钮动画
+                document.getElementById('load-more-container').classList.add('visible');
+            },
+            
+            attachCardEvents(container) {
+                const cards = container.querySelectorAll('.work-card');
+                
+                cards.forEach(card => {
+                    const card3d = card.querySelector('.card-3d');
+                    const gloss = card.querySelector('.card-gloss');
+                    
+                    card.addEventListener('mousemove', (e) => {
+                        if (window.innerWidth <= 768) return;
+                        
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        
+                        const rotateX = ((y - centerY) / centerY) * -8;
+                        const rotateY = ((x - centerX) / centerX) * 8;
+                        
+                        card3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                        
+                        const glossX = (x / rect.width) * 100;
+                        const glossY = (y / rect.height) * 100;
+                        gloss.style.background = `radial-gradient(circle at ${glossX}% ${glossY}%, rgba(255,255,255,0.5) 0%, transparent 50%)`;
+                    });
+                    
+                    card.addEventListener('mouseleave', () => {
+                        card3d.style.transform = 'rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                        gloss.style.background = 'transparent';
+                    });
+                });
+            }
+        };
+
+        // 详情页管理器
+        const detailManager = {
+            load(workId) {
+                const work = worksData.find(w => w.id === workId);
+                if (!work) return;
+                
+                document.getElementById('detail-image').src = work.image;
+                document.getElementById('detail-category').textContent = work.category;
+                document.getElementById('detail-title').textContent = work.title;
+                document.getElementById('detail-year').textContent = work.year;
+                document.getElementById('detail-client').textContent = work.client;
+                document.getElementById('detail-description').innerHTML = work.description;
+                
+                const gallery = document.getElementById('detail-gallery');
+                gallery.innerHTML = work.gallery.map(img => `<img src="${img}" alt="" loading="lazy">`).join('');
+            }
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            worksManager.init();
+            
+            // 3D 卡片效果初始化（首页）
+            worksManager.attachCardEvents(document.getElementById('featured-grid'));
+        });
+
+        // 防止页面切换时滚动位置丢失
+        window.addEventListener('beforeunload', () => {
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+</html>
